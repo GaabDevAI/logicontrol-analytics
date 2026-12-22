@@ -1,0 +1,25 @@
+﻿sku,produto,categoria,minimo,saldo,contado,diferenca
+LC-001,Mouse,Tecnologia,150,166,166,0
+LC-002,Teclado,Tecnologia,150,60,60,0
+LC-003,Hub USB,Tecnologia,150,55,50,-5
+LC-004,Webcam,Tecnologia,150,151,151,0
+LC-005,Carregador,Tecnologia,150,48,48,0
+LC-006,Headset,Tecnologia,150,84,84,0
+LC-007,Luminária,Casa,150,164,164,0
+LC-008,Organizador,Casa,150,19,19,0
+LC-009,Garrafa,Casa,150,33,33,0
+LC-010,Caneca,Casa,150,189,192,3
+LC-011,Travesseiro,Casa,150,111,111,0
+LC-012,Toalha,Casa,150,105,105,0
+LC-013,Squeeze,Esporte,150,263,263,0
+LC-014,Corda,Esporte,150,141,141,0
+LC-015,Halter,Esporte,150,290,290,0
+LC-016,Faixa,Esporte,150,234,234,0
+LC-017,Bola,Esporte,150,104,104,0
+LC-018,Colchonete,Esporte,150,121,119,-2
+LC-019,Mochila,Acessórios,150,97,97,0
+LC-020,Estojo,Acessórios,150,157,157,0
+LC-021,Carteira,Acessórios,150,53,53,0
+LC-022,Bolsa,Acessórios,150,211,211,0
+LC-023,Cinto,Acessórios,150,170,170,0
+LC-024,Boné,Acessórios,150,105,105,0

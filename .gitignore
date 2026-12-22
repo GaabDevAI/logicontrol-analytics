@@ -1,0 +1,11 @@
+__pycache__/
+.venv/
+*.pyc
+*.tmp
+~$*
+.pbi/
+*.pbix
+.env*
+tmp/
+node_modules/
+*.inspect.ndjson
