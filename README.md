@@ -37,7 +37,7 @@ O gerador aumenta a demanda e a espera antes da separação no pico. Esse atraso
 1. [Python](src/gerar.py) simula pedidos, itens e eventos em ordem cronológica de entrada com semente fixa.
 2. [SQLite](sql/modelo.sql) aplica chaves, relacionamentos e regras de integridade. A visão `operacao` agrega os itens antes de juntar os pedidos às expedições. Assim, três produtos no mesmo pedido contam como uma expedição.
 3. [Pandas](src/pipeline.py) padroniza textos e datas, verifica duplicatas e baixas de estoque e publica os CSVs e a base do painel. [Consultas SQL](sql/analises.sql) calculam resultados por turno, fila de pendências e SLA móvel ponderado de sete dias.
-4. [Excel](outputs/logicontrol/Operacao.xlsx) usa SOMASES, CONT.SES, PROCX e uma tabela dinâmica por transportadora e turno. O [Power BI](powerbi/LogiControl.pbip) traz a mesma agregação em Power Query, oito medidas DAX e dez visuais.
+4. [Excel](outputs/logicontrol/Operacao.xlsx) usa SOMASES, CONT.SES, PROCX e uma tabela dinâmica por transportadora e turno. O [Power BI](powerbi/LogiControl.pbip) traz as 360 linhas agregadas em uma tabela DAX, oito medidas e dez visuais.
 5. [JavaScript](docs/painel.js) recalcula os indicadores sobre os pedidos filtrados no navegador. O [mapa](docs/mapa.js) usa as [viagens simuladas](docs/frota.js) e as [malhas estaduais simplificadas do IBGE](https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR?formato=application/vnd.geo+json&qualidade=minima&intrarregiao=UF).
 
 ## Reproduzir e verificar
@@ -48,11 +48,12 @@ Para usar o painel offline, baixe e extraia o repositório e abra `docs/index.ht
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe src/pipeline.py
+.\.venv\Scripts\python.exe src/atualizar_bi.py
 .\.venv\Scripts\python.exe src/relatorio.py
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-O primeiro script substitui o banco e os CSVs em `dados/` e o arquivo `docs/base.js`. O segundo recria o PDF. Os testes verificam a fronteira de quatro horas, pedidos com vários itens, integridade do banco e equivalência dos dados do painel e do Power BI. A planilha, as imagens, o texto do caso e o modelo de BI são versões do cenário de referência. Se alterar a simulação, atualize esses materiais.
+O primeiro script substitui o banco e os CSVs em `dados/` e o arquivo `docs/base.js`. O segundo sincroniza a tabela do Power BI e o terceiro recria o PDF. Os testes verificam a fronteira de quatro horas, pedidos com vários itens, integridade do banco e equivalência dos dados do painel e do Power BI. A planilha, as imagens e o texto do caso são versões do cenário de referência. Se alterar a simulação, atualize esses materiais.
 
 ### Conferência rápida em SQL
 
@@ -79,6 +80,6 @@ ORDER BY atrasos DESC;
 
 **Excel.** A consulta por SKU usa PROCX nas versões recentes e recorre a ÍNDICE e CORRESP no Excel 2013. Em Resumo, C13 altera a meta e B17 escolhe o produto. Em uma instalação com Power Query, crie um parâmetro de texto `PastaDados` com o caminho absoluto da pasta `dados`, sem barra final. Crie uma consulta nula, cole [Operacao.pq](excel/Operacao.pq) no Editor Avançado e carregue em outra aba. A consulta é fornecida separadamente. A planilha já contém os dados necessários. Para renovar o mesmo cenário, copie os valores importados para Operação!B7:J366 e atualize a tabela dinâmica.
 
-**Power BI.** Extraia a pasta `powerbi` inteira em um caminho curto e abra `LogiControl.pbip` no Power BI Desktop com suporte a projetos PBIP e PBIR. Clique em **Atualizar** para materializar os dados incorporados. Selecione Tarde e confira 1.960 recebidos e 362 atrasos. O [modelo](powerbi/LogiControl.SemanticModel/model.bim) contém a consulta M e as medidas. Para usar um CSV externo, troque a etapa Fonte da consulta Operacao por `File.Contents("C:\dados\resumo.csv")`, ajustando o caminho. [Estrutura do relatório](https://learn.microsoft.com/pt-br/power-bi/developer/projects/projects-report) · [Modelo semântico](https://learn.microsoft.com/pt-br/power-bi/developer/projects/projects-dataset)
+**Power BI.** Extraia a pasta `powerbi` inteira em um caminho curto e abra `LogiControl.pbip` no Power BI Desktop com suporte a projetos PBIP e PBIR. Clique em **Atualizar** para materializar os dados incorporados. Selecione Tarde e confira 1.960 recebidos e 362 atrasos. O [modelo](powerbi/LogiControl.SemanticModel/model.bim) incorpora os dados em `DATATABLE` para funcionar sem uma conexão externa. A consulta M em [Operacao.pq](excel/Operacao.pq) permite importar o CSV separadamente para conferência pelo Power Query. O botão Atualizar recalcula a tabela incorporada. Para atualizar o cenário após modificar o gerador, sincronize o modelo com o CSV usando `python src/atualizar_bi.py` antes de abrir o projeto. [Estrutura do relatório](https://learn.microsoft.com/pt-br/power-bi/developer/projects/projects-report) · [Modelo semântico](https://learn.microsoft.com/pt-br/power-bi/developer/projects/projects-dataset)
 
-A validação automatizada compara o conteúdo incorporado com o CSV e verifica os cálculos do cenário. No Excel 2013, a conferência dos 24 SKUs e a atualização da tabela dinâmica passaram no teste com uma cópia da planilha. O resumo e a tabela dinâmica registraram 5.996 expedições e ambos passaram a 5.997 ao acrescentar uma expedição de teste. Os 17 arquivos com esquema do projeto Power BI passaram pela validação dos esquemas JSON da Microsoft.
+A validação automatizada compara o conteúdo incorporado com o CSV e verifica os cálculos do cenário. No Excel 2013, a conferência dos 24 SKUs e a atualização da tabela dinâmica passaram no teste com uma cópia da planilha. O resumo e a tabela dinâmica registraram 5.996 expedições e ambos passaram a 5.997 ao acrescentar uma expedição de teste. Os 17 arquivos com esquema do projeto Power BI passaram pela validação dos esquemas JSON da Microsoft. As oito medidas foram executadas no mecanismo do Power BI Desktop. Os resultados gerais e as contagens por turno coincidiram com o SQLite. A apresentação visual dos gráficos ainda requer conferência no aplicativo.

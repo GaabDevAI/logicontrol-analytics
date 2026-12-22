@@ -1,8 +1,7 @@
-import base64
+import csv
 import json
 import sqlite3
 import unittest
-import zlib
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -32,9 +31,18 @@ class Operacao(unittest.TestCase):
     def test_base_powerbi(self):
         arquivo = RAIZ / "powerbi/LogiControl.SemanticModel/model.bim"
         tabela = json.loads(arquivo.read_text(encoding="utf8"))["model"]["tables"][0]
-        linha = tabela["partitions"][0]["source"]["expression"][1]
-        dados = zlib.decompress(base64.b64decode(linha.split('"')[1]), -15)
-        self.assertEqual(dados, (RAIZ / "dados/resumo.csv").read_bytes())
+        fonte = tabela["partitions"][0]["source"]
+        self.assertEqual(fonte["type"], "calculated")
+        expressao = fonte["expression"]
+        inicio = expressao.index("    {") + 1
+        fim = expressao.index("    }")
+        linhas = [json.loads(linha.strip().rstrip(",").replace("{", "[").replace("}", "]"))
+                  for linha in expressao[inicio:fim]]
+        with (RAIZ / "dados/resumo.csv").open(encoding="utf-8-sig", newline="") as arquivo_csv:
+            leitor = csv.reader(arquivo_csv)
+            self.assertEqual(next(leitor), [coluna["name"] for coluna in tabela["columns"]])
+            esperado = [linha[:3] + list(map(int, linha[3:])) for linha in leitor]
+        self.assertEqual(linhas, esperado)
 
     def test_painel_confere_com_banco(self):
         arquivo = (RAIZ / "docs/base.js").read_text(encoding="utf8")
