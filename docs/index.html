@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b0a11">
+  <title>LogiControl Analytics • Centro de distribuição</title>
+  <link rel="stylesheet" href="estilo.css">
+  <link rel="icon" href="marca.svg">
+  <script defer src="base.js"></script>
+  <script defer src="uf.js"></script>
+  <script defer src="frota.js"></script>
+  <script defer src="mapa.js"></script>
+  <script defer src="painel.js"></script>
+</head>
+<body>
+<header><div class="wrap topo">
+  <a href="#frota" class="marca"><img src="marca.svg" width="40" height="42" alt=""><span>LogiControl<small>ANALYTICS</small></span></a>
+  <nav aria-label="Análises"><a href="#frota">Frota</a><a href="#geral">Expedição</a><a href="#pedidos">Pedidos</a><a href="#inventario">Inventário</a><a href="#caso">Estudo de caso</a></nav>
+  <span class="demo">Dados simulados</span>
+</div></header>
+<main class="wrap">
+  <div class="titulo"><div><div class="kicker">CD CAMPINAS &nbsp; / &nbsp; NOVEMBRO 2026</div><h1></h1></div>
+    <button id="baixar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Exportar CSV</button>
+  </div>
+  <div id="filtros">
+    <label>Período<select id="periodo"><option value="1-30">01 a 30 de novembro</option><option value="1-15">Primeira quinzena</option><option value="16-30">Segunda quinzena</option><option value="24-29">Pico de 24 a 29/11</option><option value="30-30">30 de novembro</option></select></label>
+    <label>Turno<select id="turno"><option value="">Todos os turnos</option><option>Manhã</option><option>Tarde</option><option>Noite</option></select></label>
+    <label>Transportadora<select id="rota"><option value="">Todas as transportadoras</option></select></label>
+    <button id="limpar">Limpar filtros</button>
+  </div>
+  <div id="busca" hidden><input type="search" id="termo" aria-label="Pesquisar"><select id="estado" aria-label="Situação"></select></div>
+  <section id="conteudo" aria-live="polite"></section>
+  <footer>LogiControl Analytics &nbsp; / &nbsp; Cenário fictício &nbsp; • &nbsp; Corte em 01/12/2026 às 00h (Brasília)</footer>
+</main>
+</body></html>

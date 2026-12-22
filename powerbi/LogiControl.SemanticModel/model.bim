@@ -1,0 +1,129 @@
+{
+  "name": "LogiControl",
+  "compatibilityLevel": 1600,
+  "model": {
+    "culture": "pt-BR",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "tables": [
+      {
+        "name": "Operacao",
+        "columns": [
+          {
+            "name": "dia",
+            "dataType": "string",
+            "sourceColumn": "dia",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "turno",
+            "dataType": "string",
+            "sourceColumn": "turno",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "transportadora",
+            "dataType": "string",
+            "sourceColumn": "transportadora",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "pedidos",
+            "dataType": "int64",
+            "sourceColumn": "pedidos",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "expedidos",
+            "dataType": "int64",
+            "sourceColumn": "expedidos",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "pontuais",
+            "dataType": "int64",
+            "sourceColumn": "pontuais",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "vencidos",
+            "dataType": "int64",
+            "sourceColumn": "vencidos",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ciclo",
+            "dataType": "int64",
+            "sourceColumn": "ciclo",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "trabalho",
+            "dataType": "int64",
+            "sourceColumn": "trabalho",
+            "summarizeBy": "none"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Recebidos",
+            "expression": "SUM(Operacao[pedidos])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Despachados",
+            "expression": "SUM(Operacao[expedidos])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Backlog",
+            "expression": "[Recebidos] - [Despachados]",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Atrasos",
+            "expression": "[Despachados] - SUM(Operacao[pontuais])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "SLA",
+            "expression": "DIVIDE(SUM(Operacao[pontuais]), [Despachados])",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Meta SLA",
+            "expression": "0.95",
+            "formatString": "0%"
+          },
+          {
+            "name": "Lead time (h)",
+            "expression": "DIVIDE(SUM(Operacao[ciclo]), 60 * [Despachados])",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Pedidos por hora",
+            "expression": "DIVIDE(60 * [Despachados], SUM(Operacao[trabalho]))",
+            "formatString": "0.00"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Operacao",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Fonte = Binary.Decompress(Binary.FromText(\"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\", BinaryEncoding.Base64), Compression.Deflate),",
+                "    CSV = Csv.Document(Fonte, [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Cabecalho = Table.PromoteHeaders(CSV, [PromoteAllScalars=true]),",
+                "    Tipos = Table.TransformColumnTypes(Cabecalho, {{\"dia\", type text}, {\"turno\", type text}, {\"transportadora\", type text}, {\"pedidos\", Int64.Type}, {\"expedidos\", Int64.Type}, {\"pontuais\", Int64.Type}, {\"vencidos\", Int64.Type}, {\"ciclo\", Int64.Type}, {\"trabalho\", Int64.Type}})",
+                "in",
+                "    Tipos"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
